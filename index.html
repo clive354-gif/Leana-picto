@@ -163,6 +163,12 @@ body{background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.or
     <label class="btn" style="margin:0;color:var(--ink)">Choisir une photo<input type="file" accept="image/*" id="fPhoto" hidden></label>
     <button class="btn" id="bTest">▶ Écouter</button>
   </div>
+  <label>Ou ta propre voix</label>
+  <div class="row" style="margin-top:0">
+    <button class="btn pri" id="bRec">● Enregistrer ma voix</button>
+    <button class="btn dan" id="bRecDel" style="display:none">Effacer ma voix</button>
+    <span class="hint" id="recHint" style="align-self:center"></span>
+  </div>
   <div class="row">
     <button class="btn pri" id="bSave">Enregistrer</button>
     <button class="btn" id="bCancel">Annuler</button>
@@ -236,7 +242,7 @@ const mk = s => { const [label,t="c",q,say,pic] = s.split("|"); const P=(pic||""
   return {id:uid(),label,t,q:q||label,say:say||"",pic: !P?null : /^\d+$/.test(P)?{k:"a",id:+P}:{k:"f",src:P}}; };
 function freshState(){
   return {v:2,cur:0,
-    set:{theme:"ourson",voice:"",rate:0.85,pitch:1.05,vol:0.85,cols:4,bar:true,rep:false},
+    set:{theme:"ourson",voice:"",rate:0.9,pitch:1.0,vol:0.85,cols:4,bar:true,rep:false},
     bar:ESSENTIELS.map(mk),
     cats:Object.entries(BASE).map(([name,l])=>({id:uid(),name,cards:l.map(mk)}))};
 }
@@ -350,7 +356,7 @@ document.addEventListener("click",e=>{
   const now=Date.now();
   if(!S.set.rep && last.id===c.id && now-last.t<700) return;   // évite le « mitraillage »
   last={t:now,id:c.id};
-  speak(c.say||c.label); cheer(c.label);
+  playCard(c); cheer(c.label);
   card.classList.add("say"); setTimeout(()=>card.classList.remove("say"),600);
 });
 
@@ -376,7 +382,7 @@ function openCard(w,i){
   $("fType").innerHTML=Object.entries(TYPES).map(([k,v])=>`<button data-ty="${k}" class="${k===c.t?"on":""}" style="border-color:var(--${k})">${v}</button>`).join("");
   $("results").innerHTML = c.pic?`<button class="on">${picHTML(c)}</button>`:""; $("rHint").textContent="";
   ["bDel","bLeft","bRight"].forEach(b=>$(b).style.display=i>=0?"":"none");
-  $("sCard").classList.add("open");
+  recUI(); $("sCard").classList.add("open");
   if(i<0) setTimeout(()=>$("fLabel").focus(),50);
 }
 $("fType").onclick=e=>{ const b=e.target.closest("[data-ty]"); if(!b) return; ed.c.t=b.dataset.ty; [...$("fType").children].forEach(x=>x.classList.toggle("on",x===b)); };
@@ -401,7 +407,7 @@ $("fPhoto").onchange=async e=>{
 function shrink(file){ return new Promise(res=>{ const img=new Image(); img.onload=()=>{ const m=480,s=Math.min(1,m/Math.max(img.width,img.height));
   const cv=document.createElement("canvas"); cv.width=img.width*s; cv.height=img.height*s; cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);
   URL.revokeObjectURL(img.src); res(cv.toDataURL("image/jpeg",0.85)); }; img.src=URL.createObjectURL(file); }); }
-$("bTest").onclick=()=>speak($("fSay").value.trim()||$("fLabel").value.trim()||"Bonjour");
+$("bTest").onclick=()=>{ if(ed.c.audio&&photos[ed.c.audio]) new Audio(photos[ed.c.audio]).play(); else speak($("fSay").value.trim()||$("fLabel").value.trim()||"Bonjour"); };
 $("bCancel").onclick=()=>$("sCard").classList.remove("open");
 $("bSave").onclick=async()=>{
   const c=ed.c; c.label=$("fLabel").value.trim()||"?"; c.say=$("fSay").value.trim(); if(!c.q) c.q=c.label; delete c.tried;
@@ -416,6 +422,31 @@ function used(pid){ return [...S.bar,...S.cats.flatMap(c=>c.cards)].some(c=>c.pi
 function move(d){ const list=ed.w==="b"?S.bar:S.cats[S.cur].cards; const j=ed.i+d; if(j<0||j>=list.length) return;
   [list[ed.i],list[j]]=[list[j],list[ed.i]]; ed.i=j; render(); save(); }
 $("bLeft").onclick=()=>move(-1); $("bRight").onclick=()=>move(1);
+
+
+/* ---------- voix enregistrée (papa, maman...) ---------- */
+let rec=null, chunks=[];
+function recUI(){ const has=!!ed?.c.audio; $("bRecDel").style.display=has?"":"none"; $("recHint").textContent=has?"Voix enregistrée ✓":""; }
+$("bRec").onclick=async()=>{
+  if(rec){ rec.stop(); return; }
+  try{
+    const st=await navigator.mediaDevices.getUserMedia({audio:true});
+    chunks=[]; rec=new MediaRecorder(st);
+    rec.ondataavailable=e=>chunks.push(e.data);
+    rec.onstop=async()=>{ st.getTracks().forEach(t=>t.stop()); rec=null; $("bRec").textContent="● Enregistrer ma voix";
+      const blob=new Blob(chunks,{type:chunks[0]?.type||"audio/webm"});
+      const url=await new Promise(r=>{ const fr=new FileReader(); fr.onload=()=>r(fr.result); fr.readAsDataURL(blob); });
+      const k="au_"+uid(); photos[k]=url; await put(k,url); ed.c.audio=k; recUI(); new Audio(url).play().catch(()=>{}); };
+    rec.start(); $("bRec").textContent="■ Arrêter"; $("recHint").textContent="Parle maintenant…";
+    setTimeout(()=>{ if(rec) rec.stop(); },6000);
+  }catch(e){ toast("Micro non disponible"); }
+};
+$("bRecDel").onclick=()=>{ delete ed.c.audio; recUI(); };
+function playCard(c){
+  const a=c.audio&&photos[c.audio];
+  if(a){ try{ speechSynthesis?.cancel?.(); }catch(e){} const au=new Audio(a); au.volume=S.set.vol; au.play().catch(()=>speak(c.say||c.label)); return; }
+  speak(c.say||c.label);
+}
 
 /* ---------- panneau page ---------- */
 let gNew=false;
@@ -476,7 +507,8 @@ let tt; function toast(m){ const t=$("toast"); t.textContent=m; t.classList.add(
   S=await get("state"); if(!S?.cats) S=freshState(); else if((S.v||1)<2){ const keep=S.set; S=freshState(); S.set={...S.set,...keep}; }
   S.set={...freshState().set,...S.set};
   [...S.bar,...S.cats.flatMap(c=>c.cards)].forEach(c=>delete c.tried);
-  const pids=[...S.bar,...S.cats.flatMap(c=>c.cards)].filter(c=>c.pic?.k==="p").map(c=>c.pic.id);
+  const all=[...S.bar,...S.cats.flatMap(c=>c.cards)];
+  const pids=[...all.filter(c=>c.pic?.k==="p").map(c=>c.pic.id),...all.filter(c=>c.audio).map(c=>c.audio)];
   for(const p of pids){ const u=await get(p); if(u) photos[p]=u; }
   render(); await save();
   if(N) setTimeout(loadVoices,1500); else if("speechSynthesis" in window){ loadVoices(); speechSynthesis.onvoiceschanged=loadVoices; }

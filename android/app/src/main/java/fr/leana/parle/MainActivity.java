@@ -12,6 +12,8 @@ import android.view.WindowInsets;
 import android.view.WindowInsetsController;
 import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
+import android.webkit.PermissionRequest;
+import android.content.pm.PackageManager;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
@@ -40,6 +42,7 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
     private TextToSpeech tts;
     private boolean ttsReady = false;
     private ValueCallback<Uri[]> pending;
+    private PermissionRequest micRequest;
 
     @Override
     protected void onCreate(Bundle b) {
@@ -68,6 +71,17 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
             }
         });
         web.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public void onPermissionRequest(final PermissionRequest r) {
+                runOnUiThread(() -> {
+                    if (checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
+                        r.grant(r.getResources());
+                    } else {
+                        micRequest = r;
+                        requestPermissions(new String[]{android.Manifest.permission.RECORD_AUDIO}, 7);
+                    }
+                });
+            }
             @Override
             public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams p) {
                 if (pending != null) pending.onReceiveValue(null);
@@ -146,6 +160,15 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
             Uri u = (res == RESULT_OK && data != null) ? data.getData() : null;
             pending.onReceiveValue(u != null ? new Uri[]{u} : null);
             pending = null;
+        }
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int code, String[] perms, int[] res) {
+        if (code == 7 && micRequest != null) {
+            if (res.length > 0 && res[0] == PackageManager.PERMISSION_GRANTED) micRequest.grant(micRequest.getResources());
+            else micRequest.deny();
+            micRequest = null;
         }
     }
 
