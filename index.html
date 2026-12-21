@@ -269,7 +269,7 @@ const BASE = {
   "Sortir":["Bonjour|s||| 6522","Au revoir|s||| 6028","Attendre|a|||pictos/attendre.jpg","Aide-moi|s|||pictos/aide.jpg","Marcher|a|||pictos/marcher.jpg","Voiture|c||| 6981","Fini|s|||pictos/fini.jpg","Encore|s|||pictos/encore.jpg","Chaussure|c|||pictos/chaussure.jpg","Manteau|c||| 2242","Cartable|c|||pictos/cartable.jpg","Chausson|c|||pictos/chausson.jpg"],
   "Jouer":["Tablette|c||| 29151","Télévision|c||| 25498","Musique|c||| 35741","Canapé|c||| 2571","Câlin|a||| 34369","Jouer ensemble|a|||pictos/jouer.jpg","Plus plus|c||plusse plusse|pictos/plusplus.jpg","Bébé|c|||pictos/bebe.jpg","Puzzle|c||| 2540","Gommette|c|||pictos/gommette.jpg","Crayon|c||| 16855","Ciseaux|c||| 6664","Livre|c||| 25191","Jardin|c||| 30608","Attraper l'autre|a||| 8188","Jouer au ballon|a||| 31892","Regarde|a||| 2474"],
   "Émotions":["Je, j'ai|p||Je|pictos/je.jpg","Tu, tu as|p||Tu|pictos/tu.jpg","Content|e|||pictos/content.jpg","Triste|e|||pictos/triste.jpg","Fatigué|e|||pictos/fatigue.jpg","Avoir peur|e|||pictos/peur.jpg","Avoir mal|e|||pictos/mal.jpg","En colère|e||Je suis en colère|pictos/colere.jpg","Ne pas|n||| 32366","Trop de bruit|e||Il y a trop de bruit| 7157","Câlin|a||| 34369","Fini|s|||pictos/fini.jpg"],
-  "Famille":["Papa|p|||photos/papa.jpg","Maman|p|||photos/maman.jpg","Léana|p|||photos/leana.jpg","Elsa|p|||photos/elsa.jpg","Gabin|p|||photos/gabin.jpg","Papi|p|||photos/papi.jpg","Mamie|p|||photos/mamie.jpg","Tata Élise|p|||photos/tata-elise.jpg","Tata Lucie|p|||photos/tata-lucie.jpg","Sushi|c|||photos/sushi.jpg"]
+  "Famille":["Papa|p|||photos/papa.jpg","Maman|p|||photos/maman.jpg","Léana|p|||photos/leana.jpg","Elsa|p|||photos/elsa.jpg","Gabin|p|||photos/gabin.jpg","Papi|p|||photos/papi.jpg","Mamie|p|||photos/mamie.jpg","Mamie Jojo|p|||photos/mamie-jojo.jpg","Tata Élise|p|||photos/tata-elise.jpg","Tata Lucie|p|||photos/tata-lucie.jpg","Sushi|c|||photos/sushi.jpg"]
 };
 const ESSENTIELS = ["Aide-moi|s|||pictos/aide.jpg","Fini|s|||pictos/fini.jpg","Encore|s|||pictos/encore.jpg","Avoir mal|e|||pictos/mal.jpg","Toilettes|c||| 2430"];
 const TYPES = {p:"Personne",a:"Action",c:"Chose",e:"Émotion / état",s:"Social",n:"Non"};
@@ -549,6 +549,7 @@ let tt; function toast(m){ const t=$("toast"); t.textContent=m; t.classList.add(
   S=await get("state"); if(!S?.cats) S=freshState(); else if((S.v||1)<6){ const keep=S.set; S=freshState(); S.set={...S.set,...keep}; }
   S.set={...freshState().set,...S.set};
   S.cats.forEach(c=>c.cards.forEach(k=>{ if(k.label==="Sushi"&&k.say==="C'est Sushi") k.say=""; if(k.label==="Plus plus"&&!k.say) k.say="plusse plusse"; }));
+  { const fam=S.cats.find(c=>c.name==="Famille"); if(fam && !fam.cards.some(k=>k.label==="Mamie Jojo")){ const i=fam.cards.findIndex(k=>k.label==="Mamie"); fam.cards.splice(i<0?fam.cards.length:i+1,0,mk("Mamie Jojo|p|||photos/mamie-jojo.jpg")); } }
   [...S.bar,...S.cats.flatMap(c=>c.cards)].forEach(c=>delete c.tried);
   const all=[...S.bar,...S.cats.flatMap(c=>c.cards)];
   const pids=[...all.filter(c=>c.pic?.k==="p").map(c=>c.pic.id),...all.filter(c=>c.audio).map(c=>c.audio)];
