@@ -42,7 +42,8 @@ grid-template-columns:repeat(var(--cols,4),minmax(0,1fr));grid-template-rows:rep
 display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px 6px 10px;
 min-height:0;transition:transform .15s ease,box-shadow .15s ease;overflow:hidden}
 .card img{flex:1 1 0;min-height:0;width:84%;object-fit:contain;pointer-events:none}
-.card img.photo{object-fit:cover;border-radius:12px;width:86%}
+.card img.photo{object-fit:cover;object-position:50% 30%;border-radius:18px;width:auto;max-width:90%;aspect-ratio:1}
+.card img:not(.photo),.tab img:not(.photo),#bar img:not(.photo){mix-blend-mode:multiply}
 .card .ph{flex:1 1 0;min-height:0;width:84%;display:grid;place-items:center;font-size:44px;font-weight:800;color:var(--x)}
 .card b{font-size:clamp(15px,2.1vw,24px);text-align:center;margin-top:4px;line-height:1.1}
 .card[data-t=p]{border-color:var(--p)}.card[data-t=a]{border-color:var(--a)}.card[data-t=c]{border-color:var(--c)}
@@ -228,7 +229,7 @@ const BASE = {
   "Salle de bain":["Toilettes|c||| 2430","Laver les mains|a||| 8977","Savon|c||| 35729","Brosse à dents|c||| 2694","Dentifrice|c||| 2858","Bain|c||| 6058","Serviette|c||| 2593","Brosse à cheveux|c||| 2695","Aide-moi|s|||pictos/aide.jpg","Chaud|e|||pictos/chaud.jpg","Froid|e|||pictos/froid.jpg","Fini|s|||pictos/fini.jpg"],
   "Dodo":["Câlin|a||| 34369","Dormir|a||| 6479","Allumer|a||| 8103","Éteindre|a||| 8027","Fatigué|e|||pictos/fatigue.jpg","Pas fatigué|e|||pictos/pasfatigue.jpg","Avoir froid|e||| 2401","Avoir chaud|e||| 2300","Couverture|c||| 2459","Bébé|c|||pictos/bebe.jpg","Balai|c||| 2693","Doudou|c||| 4945"],
   "Sortir":["Bonjour|s||| 6522","Au revoir|s||| 6028","Attendre|a|||pictos/attendre.jpg","Aide-moi|s|||pictos/aide.jpg","Marcher|a|||pictos/marcher.jpg","Voiture|c||| 6981","Fini|s|||pictos/fini.jpg","Encore|s|||pictos/encore.jpg","Chaussure|c|||pictos/chaussure.jpg","Manteau|c||| 2242","Cartable|c|||pictos/cartable.jpg","Chausson|c|||pictos/chausson.jpg"],
-  "Jouer":["Tablette|c|tablette numérique","Télévision|c||| 25498","Musique|c||| 35741","Canapé|c||| 2571","Câlin|a||| 34369","Jouer ensemble|a|||pictos/jouer.jpg","Plus plus|c|||pictos/plusplus.jpg","Bébé|c|||pictos/bebe.jpg","Puzzle|c||| 2540","Gommette|c|||pictos/gommette.jpg","Crayon|c||| 16855","Ciseaux|c||| 6664","Livre|c||| 25191","Jardin|c||| 30608","Attraper l'autre|a||| 8188","Jouer au ballon|a||| 31892","Regarde|a||| 2474"],
+  "Jouer":["Tablette|c||| 29151","Télévision|c||| 25498","Musique|c||| 35741","Canapé|c||| 2571","Câlin|a||| 34369","Jouer ensemble|a|||pictos/jouer.jpg","Plus plus|c|||pictos/plusplus.jpg","Bébé|c|||pictos/bebe.jpg","Puzzle|c||| 2540","Gommette|c|||pictos/gommette.jpg","Crayon|c||| 16855","Ciseaux|c||| 6664","Livre|c||| 25191","Jardin|c||| 30608","Attraper l'autre|a||| 8188","Jouer au ballon|a||| 31892","Regarde|a||| 2474"],
   "Émotions":["Je, j'ai|p||Je|pictos/je.jpg","Tu, tu as|p||Tu|pictos/tu.jpg","Content|e|||pictos/content.jpg","Triste|e|||pictos/triste.jpg","Fatigué|e|||pictos/fatigue.jpg","Avoir peur|e|||pictos/peur.jpg","Avoir mal|e|||pictos/mal.jpg","En colère|e||Je suis en colère|pictos/colere.jpg","Ne pas|n||| 32366","Trop de bruit|e||Il y a trop de bruit| 7157","Câlin|a||| 34369","Fini|s|||pictos/fini.jpg"],
   "Famille":["Papa|p|||photos/papa.jpg","Maman|p|||photos/maman.jpg","Léana|p|||photos/leana.jpg","Elsa|p|||photos/elsa.jpg","Papi|p|||photos/papi.jpg","Mamie|p|||photos/mamie.jpg","Tata Élise|p|||photos/tata-elise.jpg","Tata Lucie|p|||photos/tata-lucie.jpg","Sushi|c||C'est Sushi|photos/sushi.jpg"]
 };
