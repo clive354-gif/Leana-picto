@@ -103,6 +103,8 @@ body{background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.or
 #start .big{width:min(260px,40vw);height:auto}
 
 /* ---- style enfant ---- */
+.mosa{display:grid;grid-template-columns:1fr 1fr;gap:2px;width:44px;height:44px}
+.mosa img{width:21px!important;height:21px!important;object-fit:cover;border-radius:5px}
 .card{border-width:6px;border-radius:30px;box-shadow:0 6px 0 rgba(0,0,0,.08)}
 .card b{font-weight:700;letter-spacing:.3px}
 .card:active{transform:scale(.96) rotate(-1deg)}
@@ -242,10 +244,11 @@ const uid = () => Math.random().toString(36).slice(2,9);
 const mk = s => { const [label,t="c",q,say,pic] = s.split("|"); const P=(pic||"").trim();
   return {id:uid(),label,t,q:q||label,say:say||"",pic: !P?null : /^\d+$/.test(P)?{k:"a",id:+P}:{k:"f",src:P}}; };
 function freshState(){
-  return {v:5,cur:0,
+  return {v:6,cur:0,
     set:{theme:"ourson",voice:"",rate:0.9,pitch:1.0,vol:0.85,cols:4,bar:true,rep:false},
     bar:ESSENTIELS.map(mk),
-    cats:Object.entries(BASE).map(([name,l])=>({id:uid(),name,cards:l.map(mk)}))};
+    cats:Object.entries(BASE).map(([name,l])=>({id:uid(),name,cards:l.map(mk),
+      icon: name==="Famille"?["photos/papa.jpg","photos/maman.jpg","photos/leana.jpg","photos/sushi.jpg"]:null}))};
 }
 
 /* ---------- stockage (IndexedDB, repli localStorage) ---------- */
@@ -337,7 +340,7 @@ function render(){
   document.documentElement.style.setProperty("--cols",S.set.cols);
   const n=(S.cats[S.cur]?.cards.length||0)+(editing?1:0);
   document.documentElement.style.setProperty("--rows",Math.max(1,Math.ceil(n/S.set.cols)));
-  $("tabs").innerHTML = S.cats.map((c,i)=>`<button class="tab${i===S.cur?" on":""}" data-tab="${i}">${c.cards[0]?picHTML(c.cards[0]):'<span class="ph"></span>'}<span>${esc(c.name)}</span></button>`).join("")
+  $("tabs").innerHTML = S.cats.map((c,i)=>`<button class="tab${i===S.cur?" on":""}" data-tab="${i}">${c.icon?`<span class="mosa">${c.icon.map(u=>`<img alt="" class="photo" src="${esc(u)}">`).join("")}</span>`:c.cards[0]?picHTML(c.cards[0]):'<span class="ph"></span>'}<span>${esc(c.name)}</span></button>`).join("")
     + `<span id="who">Léana</span><span id="mascot">${M[S.set.theme]||M.ourson}</span><button id="lock" aria-label="Mode parent (appui long)"><span class="ring"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></button>`;
   const cat=S.cats[S.cur];
   $("grid").innerHTML = (cat?cat.cards.map((c,i)=>cardHTML(c,"g",i)).join(""):"") + `<button class="card add" data-add="g">+</button>`;
@@ -505,7 +508,7 @@ let tt; function toast(m){ const t=$("toast"); t.textContent=m; t.classList.add(
 /* ---------- démarrage ---------- */
 (async()=>{
   db=await idb();
-  S=await get("state"); if(!S?.cats) S=freshState(); else if((S.v||1)<5){ const keep=S.set; S=freshState(); S.set={...S.set,...keep}; }
+  S=await get("state"); if(!S?.cats) S=freshState(); else if((S.v||1)<6){ const keep=S.set; S=freshState(); S.set={...S.set,...keep}; }
   S.set={...freshState().set,...S.set};
   [...S.bar,...S.cats.flatMap(c=>c.cards)].forEach(c=>delete c.tried);
   const all=[...S.bar,...S.cats.flatMap(c=>c.cards)];
