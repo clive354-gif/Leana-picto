@@ -1,5 +1,5 @@
 // Léana parle — fonctionne hors ligne une fois les pictogrammes vus une fois
-const APP = "leana-app-v2", PICTOS = "leana-pictos";
+const APP = "leana-app-v3", PICTOS = "leana-pictos";
 const SHELL = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(APP).then(c => c.addAll(SHELL))); self.skipWaiting(); });
 self.addEventListener("activate", e => {

@@ -440,6 +440,7 @@ let tt; function toast(m){ const t=$("toast"); t.textContent=m; t.classList.add(
   db=await idb();
   S=await get("state"); if(!S?.cats) S=freshState();
   S.set={...freshState().set,...S.set};
+  [...S.bar,...S.cats.flatMap(c=>c.cards)].forEach(c=>delete c.tried);
   const pids=[...S.bar,...S.cats.flatMap(c=>c.cards)].filter(c=>c.pic?.k==="p").map(c=>c.pic.id);
   for(const p of pids){ const u=await get(p); if(u) photos[p]=u; }
   render(); await save();
