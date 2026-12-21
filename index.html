@@ -557,7 +557,8 @@ let tt; function toast(m){ const t=$("toast"); t.textContent=m; t.classList.add(
   if(N) setTimeout(loadVoices,1500); else if("speechSynthesis" in window){ loadVoices(); speechSynthesis.onvoiceschanged=loadVoices; }
   resolveAll(); addEventListener("online",resolveAll);
   let rz; addEventListener("resize",()=>{ clearTimeout(rz); rz=setTimeout(render,150); });
-  if(!N && "serviceWorker" in navigator && location.protocol==="https:") navigator.serviceWorker.register("sw.js").catch(()=>{});
+  if(!N && "serviceWorker" in navigator && location.protocol==="https:") navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>r.update()).catch(()=>{});
+    let reloaded=false; navigator.serviceWorker.addEventListener("controllerchange",()=>{ if(!reloaded){ reloaded=true; location.reload(); } });
 })();
 }
 </script>

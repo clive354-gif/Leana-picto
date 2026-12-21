@@ -1,5 +1,5 @@
 // Léana parle — fonctionne hors ligne une fois les pictogrammes vus une fois
-const APP = "leana-app-v11", PICTOS = "leana-pictos";
+const APP = "leana-app-v12", PICTOS = "leana-pictos";
 const SHELL = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png",
   "pictos/aide.jpg","pictos/attendre.jpg","pictos/bebe.jpg","pictos/cartable.jpg","pictos/chaud.jpg","pictos/chausson.jpg","pictos/chaussure.jpg","pictos/colere.jpg","pictos/content.jpg","pictos/encore.jpg","pictos/fatigue.jpg","pictos/fini.jpg","pictos/froid.jpg","pictos/gommette.jpg","pictos/gourde.jpg","pictos/je.jpg","pictos/jouer.jpg","pictos/jus.jpg","pictos/kiki.jpg","pictos/mal.jpg","pictos/marcher.jpg","pictos/pasfatigue.jpg","pictos/peur.jpg","pictos/plusplus.jpg","pictos/triste.jpg","pictos/tu.jpg","pictos/ventre.jpg","photos/elsa.jpg","photos/gabin.jpg","photos/leana.jpg","photos/maman.jpg","photos/mamie.jpg","photos/papa.jpg","photos/papi.jpg","photos/sushi.jpg","photos/tata-elise.jpg","photos/tata-lucie.jpg"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(APP).then(c => c.addAll(SHELL))); self.skipWaiting(); });
@@ -18,7 +18,7 @@ self.addEventListener("fetch", e => {
     return;
   }
   if (u.origin === location.origin) {                 // l'appli : réseau d'abord, cache si hors ligne
-    e.respondWith(fetch(e.request).then(r => { const cp = r.clone(); caches.open(APP).then(c => c.put(e.request, cp)); return r; })
+    e.respondWith(fetch(e.request,{cache:"no-cache"}).then(r => { const cp = r.clone(); caches.open(APP).then(c => c.put(e.request, cp)); return r; })
       .catch(() => caches.match(e.request).then(r => r || caches.match("index.html"))));
   }
 });
