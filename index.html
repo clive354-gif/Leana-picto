@@ -242,7 +242,7 @@ const uid = () => Math.random().toString(36).slice(2,9);
 const mk = s => { const [label,t="c",q,say,pic] = s.split("|"); const P=(pic||"").trim();
   return {id:uid(),label,t,q:q||label,say:say||"",pic: !P?null : /^\d+$/.test(P)?{k:"a",id:+P}:{k:"f",src:P}}; };
 function freshState(){
-  return {v:3,cur:0,
+  return {v:4,cur:0,
     set:{theme:"ourson",voice:"",rate:0.9,pitch:1.0,vol:0.85,cols:4,bar:true,rep:false},
     bar:ESSENTIELS.map(mk),
     cats:Object.entries(BASE).map(([name,l])=>({id:uid(),name,cards:l.map(mk)}))};
@@ -505,7 +505,7 @@ let tt; function toast(m){ const t=$("toast"); t.textContent=m; t.classList.add(
 /* ---------- démarrage ---------- */
 (async()=>{
   db=await idb();
-  S=await get("state"); if(!S?.cats) S=freshState(); else if((S.v||1)<3){ const keep=S.set; S=freshState(); S.set={...S.set,...keep}; }
+  S=await get("state"); if(!S?.cats) S=freshState(); else if((S.v||1)<4){ const keep=S.set; S=freshState(); S.set={...S.set,...keep}; }
   S.set={...freshState().set,...S.set};
   [...S.bar,...S.cats.flatMap(c=>c.cards)].forEach(c=>delete c.tried);
   const all=[...S.bar,...S.cats.flatMap(c=>c.cards)];
