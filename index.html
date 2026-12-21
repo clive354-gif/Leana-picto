@@ -319,12 +319,20 @@ const N = window.Native || null;   // présent dans l'appli Android
 function speak(text){
   if(N){ try{ N.speak(text, S.set.rate, S.set.pitch, S.set.vol, S.set.voice||""); }catch(e){} return; }
   if(!("speechSynthesis" in window)) return;
-  speechSynthesis.cancel();
-  const u=new SpeechSynthesisUtterance(text);
-  u.lang="fr-FR"; const v=pickVoice(); if(v) u.voice=v;
-  u.rate=S.set.rate; u.pitch=S.set.pitch; u.volume=S.set.vol;
-  speechSynthesis.speak(u);
+  const ss=speechSynthesis;
+  const go=()=>{ const u=new SpeechSynthesisUtterance(text);
+    u.lang="fr-FR"; const v=pickVoice(); if(v) u.voice=v;
+    u.rate=S.set.rate; u.pitch=S.set.pitch; u.volume=S.set.vol;
+    try{ ss.resume(); }catch(e){} ss.speak(u); };
+  // iPhone/iPad : annuler puis parler tout de suite coupe le nouveau mot -> petit délai
+  if(ss.speaking||ss.pending){ ss.cancel(); setTimeout(go,80); } else go();
 }
+/* iPhone/iPad : la voix doit être « débloquée » par un vrai appui */
+let unlocked=false;
+function unlockVoice(){ if(unlocked||N||!("speechSynthesis" in window)) return; unlocked=true;
+  try{ if(!voices.length) loadVoices(); const u=new SpeechSynthesisUtterance("."); u.lang="fr-FR"; u.volume=0.01; speechSynthesis.speak(u); }catch(e){} }
+addEventListener("touchend",unlockVoice,{once:false,capture:true});
+addEventListener("click",unlockVoice,{capture:true});
 
 /* ---------- pictogrammes ARASAAC ---------- */
 let rt=null; const soon=()=>{ clearTimeout(rt); rt=setTimeout(render,700); };
@@ -531,7 +539,7 @@ async function full(){ if(N) return; try{ if(!document.fullscreenElement) await 
   try{ await screen.orientation.lock("landscape"); }catch(e){} }
 document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible"){ keepAwake(); } });
 document.addEventListener("pointerdown",()=>{ if(!document.fullscreenElement && !matchMedia("(display-mode: fullscreen)").matches) full(); if(!wake||wake.released) keepAwake(); },{capture:true});
-$("go").onclick=()=>{ full(); keepAwake(); $("start").style.display="none"; speak(" "); };
+$("go").onclick=()=>{ unlockVoice(); full(); keepAwake(); $("start").style.display="none"; };
 
 /* bouton retour Android : ne quitte pas l'appli par accident */
 history.pushState(null,"",location.href);
