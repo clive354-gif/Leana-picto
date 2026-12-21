@@ -230,7 +230,7 @@ const BASE = {
   "Sortir":["Bonjour|s||| 6522","Au revoir|s||| 6028","Attendre|a|||pictos/attendre.jpg","Aide-moi|s|||pictos/aide.jpg","Marcher|a|||pictos/marcher.jpg","Voiture|c||| 6981","Fini|s|||pictos/fini.jpg","Encore|s|||pictos/encore.jpg","Chaussure|c|||pictos/chaussure.jpg","Manteau|c||| 2242","Cartable|c|||pictos/cartable.jpg","Chausson|c|||pictos/chausson.jpg"],
   "Jouer":["Tablette|c|tablette numérique","Télévision|c||| 25498","Musique|c||| 35741","Canapé|c||| 2571","Câlin|a||| 34369","Jouer ensemble|a|||pictos/jouer.jpg","Plus plus|c|||pictos/plusplus.jpg","Bébé|c|||pictos/bebe.jpg","Puzzle|c||| 2540","Gommette|c|||pictos/gommette.jpg","Crayon|c||| 16855","Ciseaux|c||| 6664","Livre|c||| 25191","Jardin|c||| 30608","Attraper l'autre|a||| 8188","Jouer au ballon|a||| 31892","Regarde|a||| 2474"],
   "Émotions":["Je, j'ai|p||Je|pictos/je.jpg","Tu, tu as|p||Tu|pictos/tu.jpg","Content|e|||pictos/content.jpg","Triste|e|||pictos/triste.jpg","Fatigué|e|||pictos/fatigue.jpg","Avoir peur|e|||pictos/peur.jpg","Avoir mal|e|||pictos/mal.jpg","En colère|e||Je suis en colère|pictos/colere.jpg","Ne pas|n||| 32366","Trop de bruit|e||Il y a trop de bruit| 7157","Câlin|a||| 34369","Fini|s|||pictos/fini.jpg"],
-  "Famille":["Papa|p|||photos/papa.jpg","Maman|p|||photos/maman.jpg","Léana|p|fille","Papi|p|||photos/papi.jpg","Mamie|p|||photos/mamie.jpg","Tata Élise|p|||photos/tata-elise.jpg","Tata Lucie|p|||photos/tata-lucie.jpg","Sushi|c||C'est Sushi|photos/sushi.jpg"]
+  "Famille":["Papa|p|||photos/papa.jpg","Maman|p|||photos/maman.jpg","Léana|p|||photos/leana.jpg","Elsa|p|||photos/elsa.jpg","Papi|p|||photos/papi.jpg","Mamie|p|||photos/mamie.jpg","Tata Élise|p|||photos/tata-elise.jpg","Tata Lucie|p|||photos/tata-lucie.jpg","Sushi|c||C'est Sushi|photos/sushi.jpg"]
 };
 const ESSENTIELS = ["Aide-moi|s|||pictos/aide.jpg","Fini|s|||pictos/fini.jpg","Encore|s|||pictos/encore.jpg","Avoir mal|e|||pictos/mal.jpg","Toilettes|c||| 2430"];
 const TYPES = {p:"Personne",a:"Action",c:"Chose",e:"Émotion / état",s:"Social",n:"Non"};
@@ -241,7 +241,7 @@ const uid = () => Math.random().toString(36).slice(2,9);
 const mk = s => { const [label,t="c",q,say,pic] = s.split("|"); const P=(pic||"").trim();
   return {id:uid(),label,t,q:q||label,say:say||"",pic: !P?null : /^\d+$/.test(P)?{k:"a",id:+P}:{k:"f",src:P}}; };
 function freshState(){
-  return {v:2,cur:0,
+  return {v:3,cur:0,
     set:{theme:"ourson",voice:"",rate:0.9,pitch:1.0,vol:0.85,cols:4,bar:true,rep:false},
     bar:ESSENTIELS.map(mk),
     cats:Object.entries(BASE).map(([name,l])=>({id:uid(),name,cards:l.map(mk)}))};
@@ -504,7 +504,7 @@ let tt; function toast(m){ const t=$("toast"); t.textContent=m; t.classList.add(
 /* ---------- démarrage ---------- */
 (async()=>{
   db=await idb();
-  S=await get("state"); if(!S?.cats) S=freshState(); else if((S.v||1)<2){ const keep=S.set; S=freshState(); S.set={...S.set,...keep}; }
+  S=await get("state"); if(!S?.cats) S=freshState(); else if((S.v||1)<3){ const keep=S.set; S=freshState(); S.set={...S.set,...keep}; }
   S.set={...freshState().set,...S.set};
   [...S.bar,...S.cats.flatMap(c=>c.cards)].forEach(c=>delete c.tried);
   const all=[...S.bar,...S.cats.flatMap(c=>c.cards)];
