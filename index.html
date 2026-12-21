@@ -168,11 +168,12 @@ body{background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.or
 #tabs .tab{min-width:0;width:auto;padding:4px 2px;font-size:clamp(10px,1.25vw,15px);line-height:1.1}
 #tabs .tab span:last-child{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #tabs .tab img,#tabs .tab .ph,#tabs .mosa{width:clamp(26px,3.3vw,44px);height:clamp(26px,3.3vw,44px)}
-#tabs .mosa img{width:100%!important;height:100%!important;border-radius:4px}
+#tabs .mosa{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:2px;overflow:hidden;flex:none}
+#tabs .mosa img{width:100%!important;height:100%!important;min-width:0;min-height:0;object-fit:cover;border-radius:4px;display:block}
 #tabs .tr{gap:4px}
 #who{font-size:clamp(16px,2.3vw,32px)!important;padding:2px clamp(6px,1vw,14px)}
 #mascot{width:clamp(34px,4.5vw,64px)!important;height:clamp(34px,4.5vw,64px)!important}
-#lock{width:clamp(34px,4vw,56px)!important;flex:none}
+#lock{width:clamp(34px,4vw,56px)!important;flex:none;touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 </style>
 </head>
 <body>
@@ -180,7 +181,7 @@ body{background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.or
   <span id="startM"></span>
   <h1>Léana parle</h1>
   <button id="go">Commencer</button>
-  <p>Plein écran et écran toujours allumé. Pour modifier les images : appui long sur le cadenas, en haut à droite.</p>
+  <p>Plein écran et écran toujours allumé. Pour modifier les images : 3 appuis rapides (ou appui long) sur le cadenas, en haut à droite.</p>
 </div>
 
 <div id="app">
@@ -424,12 +425,21 @@ document.addEventListener("click",e=>{
 
 /* cadenas : appui long 1,6 s */
 function bindLock(){
-  const l=$("lock"); let t=null;
-  const start=e=>{ e.preventDefault(); if(editing){ setEdit(false); return; } l.classList.add("hold"); t=setTimeout(()=>{ l.classList.remove("hold"); setEdit(true); },1600); };
-  const stop=()=>{ clearTimeout(t); l.classList.remove("hold"); };
-  l.addEventListener("pointerdown",start); ["pointerup","pointerleave","pointercancel"].forEach(x=>l.addEventListener(x,stop));
+  const l=$("lock"); if(!l) return; let t=null;
+  const start=e=>{ if(e.cancelable) e.preventDefault();
+    if(e.type==="touchstart") lastTouch=Date.now(); else if(Date.now()-lastTouch<1200) return;   // ignorer le « faux clic » après un toucher
+    if(editing){ setEdit(false); return; }
+    const now=Date.now(); lockTaps=lockTaps.filter(x=>now-x<1500); lockTaps.push(now);
+    if(lockTaps.length>=3){ lockTaps=[]; clearTimeout(t); l.classList.remove("hold"); setEdit(true); return; }   // 3 appuis rapides
+    l.classList.add("hold"); clearTimeout(t); t=setTimeout(()=>{ l.classList.remove("hold"); lockTaps=[]; setEdit(true); },1500); };  // ou appui long
+  const stop=e=>{ if(e && e.type && e.type.startsWith("touch")) lastTouch=Date.now(); clearTimeout(t); l.classList.remove("hold"); };
+  l.addEventListener("touchstart",start,{passive:false});
+  l.addEventListener("touchend",stop); l.addEventListener("touchcancel",stop);
+  l.addEventListener("click",e=>{ e.preventDefault(); e.stopPropagation(); });
+  l.addEventListener("mousedown",start); l.addEventListener("mouseup",stop); l.addEventListener("mouseleave",stop);
   l.addEventListener("contextmenu",e=>e.preventDefault());
 }
+let lockTaps=[], lastTouch=0;
 function setEdit(on){ editing=on; document.body.classList.toggle("edit",on); render(); toast(on?"Mode parent : touchez une case pour la modifier":"Mode Léana"); }
 $("bDone").onclick=()=>setEdit(false);
 
