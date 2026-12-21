@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Léana parle</title>
+<meta name="claude:search" content="Tableau de communication par pictogrammes pour tablette : on touche une image et la tablette dit le mot à voix douce. Grandes cases colorées par pages (besoins, repas, toilettes, dodo, jouer, émotions, famille).">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#f4efe6">
 <meta name="mobile-web-app-capable" content="yes">
@@ -94,7 +95,8 @@ html[data-th=rose]{--bg:#fbe3ea;--barbg:#f5c9d6;--accent:#c8475d;--tabon:#c8475d
 body{background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='%23000' opacity='.035'%3E%3Ccircle cx='30' cy='34' r='9'/%3E%3Ccircle cx='18' cy='20' r='4'/%3E%3Ccircle cx='27' cy='14' r='4'/%3E%3Ccircle cx='37' cy='15' r='4'/%3E%3Ccircle cx='44' cy='22' r='4'/%3E%3Ccircle cx='90' cy='94' r='9'/%3E%3Ccircle cx='78' cy='80' r='4'/%3E%3Ccircle cx='87' cy='74' r='4'/%3E%3Ccircle cx='97' cy='75' r='4'/%3E%3Ccircle cx='104' cy='82' r='4'/%3E%3C/g%3E%3C/svg%3E")}
 .tab.on{background:var(--tabon);color:var(--tabonink);box-shadow:none}
 #bar{background:var(--barbg)}
-#mascot{flex:none;width:64px;height:64px;margin-left:auto;align-self:center}
+#who{margin-left:auto;align-self:center;flex:none;font-size:clamp(24px,3.2vw,36px);font-weight:900;color:var(--accent);padding:0 6px;letter-spacing:.5px}
+#mascot{flex:none;width:64px;height:64px;align-self:center}
 #mascot+#lock{margin-left:0}
 #start .big{width:min(260px,40vw);height:auto}
 </style>
@@ -189,25 +191,26 @@ body{background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.or
 /* ---------- données de départ (classeur de Léana) ----------
    format : "Mot|type|recherche|phrase dite"   type: p personne, a action, c chose, e état/émotion, s social, n négation */
 const BASE = {
-  "Besoins":["Tétine|c|tétine","Boire|a","Manger|a","Couche|c","Avoir mal|e|douleur","Malade|e","Avoir peur|e|peur","Toilettes|c"],
-  "Repas":["Manger|a","Boire|a","Eau|c","Jus|c|jus de fruit","Gourde|c","Ouvrir|a","Couper|a","S'asseoir|a|s'asseoir","Encore|s","Fini|s|fini","Aide-moi|s|aider","Se laver les mains|a|se laver les mains","Chaud|e","Froid|e","J'aime|e|aimer","J'aime pas|n|ne pas aimer","Ne pas|n|interdit","Assiette|c","Bol|c","Tasse|c","Verre|c","Fourchette|c","Couteau|c","Cuillère|c"],
-  "Toilettes":["Pipi|a|faire pipi","Caca|a|faire caca","Papier toilette|c|papier toilette","Tirer la chasse d'eau|a|tirer la chasse","Se laver les mains|a|se laver les mains","Docteur|p|médecin","Rester assis|a|rester assis","Aide-moi|s|aider","Avoir mal|e|douleur","Mal au ventre|e|mal au ventre","Mal au kiki|e|douleur","Fini|s|fini"],
-  "Salle de bain":["Toilettes|c","Laver les mains|a|se laver les mains","Savon|c","Brosse à dents|c|brosse à dents","Dentifrice|c","Bain|c|prendre un bain","Serviette|c|serviette de bain","Brosse à cheveux|c|brosse à cheveux","Aide-moi|s|aider","Chaud|e","Froid|e","Fini|s|fini"],
-  "Dodo":["Câlin|a","Dormir|a","Allumer|a|allumer la lumière","Éteindre|a|éteindre la lumière","Fatigué|e","Pas fatigué|e|fatigué","Avoir froid|e|avoir froid","Avoir chaud|e|avoir chaud","Couverture|c","Bébé|c|poupée","Balai|c","Doudou|c|ours en peluche"],
-  "Sortir":["Bonjour|s","Au revoir|s","Attendre|a","Aide-moi|s|aider","Marcher|a","Voiture|c","Fini|s|fini","Encore|s","Chaussure|c|chaussures","Manteau|c","Cartable|c","Chausson|c|chaussons"],
-  "Jouer":["Télévision|c","Musique|c","Canapé|c","Câlin|a","Jouer ensemble|a|jouer","Plus plus|c|jeu de construction","Bébé|c|poupée","Puzzle|c","Gommette|c|autocollant","Crayon|c|crayons de couleur","Ciseaux|c","Livre|c","Jardin|c","Attraper l'autre|a|attraper","Jouer au ballon|a|jouer au ballon","Regarde|a|regarder"],
-  "Émotions":["Je, j'ai|p|je|Je","Tu, tu as|p|tu|Tu","Content|e|content","Triste|e","Fatigué|e","Avoir peur|e|peur","Avoir mal|e|douleur","En colère|e|en colère|Je suis en colère","Ne pas|n|interdit","Trop de bruit|e|bruit|Il y a trop de bruit","Câlin|a","Fini|s|fini"],
-  "Famille":["Papa|p|papa","Maman|p|maman","Léana|p|fille","Papi|p|grand-père","Mamie|p|grand-mère","Tata Élise|p|tante","Tata Lucie|p|tante"]
+  "Besoins":["Tétine|c||| 4599","Boire|a||| 2276","Manger|a||| 6456","Couche|c||| 22017","Avoir mal|e|||pictos/mal.jpg","Malade|e||| 38481","Avoir peur|e|||pictos/peur.jpg","Toilettes|c||| 2430"],
+  "Repas":["Manger|a||| 6456","Boire|a||| 2276","Eau|c||| 2248","Jus|c|||pictos/jus.jpg","Gourde|c|||pictos/gourde.jpg","Ouvrir|a||| 7020","Couper|a||| 5975","S'asseoir|a||| 6611","Encore|s|||pictos/encore.jpg","Fini|s|||pictos/fini.jpg","Aide-moi|s|||pictos/aide.jpg","Se laver les mains|a||| 8977","Chaud|e|||pictos/chaud.jpg","Froid|e|||pictos/froid.jpg","J'aime|e||| 37826","J'aime pas|n||| 37825","Ne pas|n||| 32366","Assiette|c||| 2532","Bol|c||| 3257","Tasse|c||| 9091","Verre|c||| 2610","Fourchette|c||| 2588","Couteau|c||| 4931","Cuillère|c||| 2362"],
+  "Toilettes":["Pipi|a||| 16713","Caca|a||| 16709","Papier toilette|c||| 37261","Tirer la chasse d'eau|a||| 10184","Se laver les mains|a||| 8977","Docteur|p||| 6561","Rester assis|a||| 35211","Aide-moi|s|||pictos/aide.jpg","Avoir mal|e|||pictos/mal.jpg","Mal au ventre|e|||pictos/ventre.jpg","Mal au kiki|e|||pictos/kiki.jpg","Fini|s|||pictos/fini.jpg"],
+  "Salle de bain":["Toilettes|c||| 2430","Laver les mains|a||| 8977","Savon|c||| 35729","Brosse à dents|c||| 2694","Dentifrice|c||| 2858","Bain|c||| 6058","Serviette|c||| 2593","Brosse à cheveux|c||| 2695","Aide-moi|s|||pictos/aide.jpg","Chaud|e|||pictos/chaud.jpg","Froid|e|||pictos/froid.jpg","Fini|s|||pictos/fini.jpg"],
+  "Dodo":["Câlin|a||| 34369","Dormir|a||| 6479","Allumer|a||| 8103","Éteindre|a||| 8027","Fatigué|e|||pictos/fatigue.jpg","Pas fatigué|e|||pictos/pasfatigue.jpg","Avoir froid|e||| 2401","Avoir chaud|e||| 2300","Couverture|c||| 2459","Bébé|c|||pictos/bebe.jpg","Balai|c||| 2693","Doudou|c||| 4945"],
+  "Sortir":["Bonjour|s||| 6522","Au revoir|s||| 6028","Attendre|a|||pictos/attendre.jpg","Aide-moi|s|||pictos/aide.jpg","Marcher|a|||pictos/marcher.jpg","Voiture|c||| 6981","Fini|s|||pictos/fini.jpg","Encore|s|||pictos/encore.jpg","Chaussure|c|||pictos/chaussure.jpg","Manteau|c||| 2242","Cartable|c|||pictos/cartable.jpg","Chausson|c|||pictos/chausson.jpg"],
+  "Jouer":["Tablette|c|tablette numérique","Télévision|c||| 25498","Musique|c||| 35741","Canapé|c||| 2571","Câlin|a||| 34369","Jouer ensemble|a|||pictos/jouer.jpg","Plus plus|c|||pictos/plusplus.jpg","Bébé|c|||pictos/bebe.jpg","Puzzle|c||| 2540","Gommette|c|||pictos/gommette.jpg","Crayon|c||| 16855","Ciseaux|c||| 6664","Livre|c||| 25191","Jardin|c||| 30608","Attraper l'autre|a||| 8188","Jouer au ballon|a||| 31892","Regarde|a||| 2474"],
+  "Émotions":["Je, j'ai|p||Je|pictos/je.jpg","Tu, tu as|p||Tu|pictos/tu.jpg","Content|e|||pictos/content.jpg","Triste|e|||pictos/triste.jpg","Fatigué|e|||pictos/fatigue.jpg","Avoir peur|e|||pictos/peur.jpg","Avoir mal|e|||pictos/mal.jpg","En colère|e||Je suis en colère|pictos/colere.jpg","Ne pas|n||| 32366","Trop de bruit|e||Il y a trop de bruit| 7157","Câlin|a||| 34369","Fini|s|||pictos/fini.jpg"],
+  "Famille":["Papa|p|||photos/papa.jpg","Maman|p|||photos/maman.jpg","Léana|p|fille","Papi|p|||photos/papi.jpg","Mamie|p|||photos/mamie.jpg","Tata Élise|p|||photos/tata-elise.jpg","Tata Lucie|p|||photos/tata-lucie.jpg","Sushi|c||C'est Sushi|photos/sushi.jpg"]
 };
-const ESSENTIELS = ["Aide-moi|s|aider","Fini|s|fini","Encore|s","Avoir mal|e|douleur","Toilettes|c"];
+const ESSENTIELS = ["Aide-moi|s|||pictos/aide.jpg","Fini|s|||pictos/fini.jpg","Encore|s|||pictos/encore.jpg","Avoir mal|e|||pictos/mal.jpg","Toilettes|c||| 2430"];
 const TYPES = {p:"Personne",a:"Action",c:"Chose",e:"Émotion / état",s:"Social",n:"Non"};
 const API = "https://api.arasaac.org/v1/pictograms/fr/";
 const IMG = id => `https://static.arasaac.org/pictograms/${id}/${id}_500.png`;
 
 const uid = () => Math.random().toString(36).slice(2,9);
-const mk = s => { const [label,t="c",q,say] = s.split("|"); return {id:uid(),label,t,q:q||label,say:say||"",pic:null}; };
+const mk = s => { const [label,t="c",q,say,pic] = s.split("|"); const P=(pic||"").trim();
+  return {id:uid(),label,t,q:q||label,say:say||"",pic: !P?null : /^\d+$/.test(P)?{k:"a",id:+P}:{k:"f",src:P}}; };
 function freshState(){
-  return {v:1,cur:0,
+  return {v:2,cur:0,
     set:{theme:"ourson",voice:"",rate:0.85,pitch:1.05,vol:0.85,cols:4,bar:true,rep:false},
     bar:ESSENTIELS.map(mk),
     cats:Object.entries(BASE).map(([name,l])=>({id:uid(),name,cards:l.map(mk)}))};
@@ -229,7 +232,8 @@ const save = () => put("state",S);
 /* ---------- voix ---------- */
 let voices=[];
 function loadVoices(){
-  voices = (speechSynthesis.getVoices()||[]).filter(v=>/^fr/i.test(v.lang));
+  if(N){ try{ voices=JSON.parse(N.voices()).map(v=>({voiceURI:v.name,name:v.label,lang:v.lang})); }catch(e){ voices=[]; } }
+  else voices = (speechSynthesis.getVoices()||[]).filter(v=>/^fr/i.test(v.lang));
   const sel=$("vVoice"); if(!sel) return;
   sel.innerHTML = '<option value="">Automatique (voix française douce)</option>' +
     voices.map(v=>`<option value="${esc(v.voiceURI)}">${esc(v.name)} (${esc(v.lang)})</option>`).join("");
@@ -240,7 +244,9 @@ function pickVoice(){
   const soft=/(google.*fran|amélie|amelie|audrey|marie|julie|denise|aurélie|aurelie|léa|lea|female|femme|fra-fr-x-frb|fr-fr-x-fra)/i;
   return voices.find(v=>/fr-FR/i.test(v.lang)&&soft.test(v.name)) || voices.find(v=>/fr-FR/i.test(v.lang)) || voices[0] || null;
 }
+const N = window.Native || null;   // présent dans l'appli Android
 function speak(text){
+  if(N){ try{ N.speak(text, S.set.rate, S.set.pitch, S.set.vol, S.set.voice||""); }catch(e){} return; }
   if(!("speechSynthesis" in window)) return;
   speechSynthesis.cancel();
   const u=new SpeechSynthesisUtterance(text);
@@ -287,6 +293,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
 function picHTML(c,cls=""){
   if(c.pic?.k==="a") return `<img alt="" loading="lazy" src="${IMG(+c.pic.id)}">`;
+  if(c.pic?.k==="f") return `<img alt="" class="${c.pic.src.startsWith("photos/")?"photo":""}" src="${esc(c.pic.src)}">`;
   if(c.pic?.k==="p" && photos[c.pic.id]) return `<img alt="" class="photo" src="${photos[c.pic.id]}">`;
   return `<span class="ph">${esc((c.label||"?").trim()[0]||"?")}</span>`;
 }
@@ -299,7 +306,7 @@ function render(){
   const n=(S.cats[S.cur]?.cards.length||0)+(editing?1:0);
   document.documentElement.style.setProperty("--rows",Math.max(1,Math.ceil(n/S.set.cols)));
   $("tabs").innerHTML = S.cats.map((c,i)=>`<button class="tab${i===S.cur?" on":""}" data-tab="${i}">${c.cards[0]?picHTML(c.cards[0]):'<span class="ph"></span>'}<span>${esc(c.name)}</span></button>`).join("")
-    + `<span id="mascot">${M[S.set.theme]||M.ourson}</span><button id="lock" aria-label="Mode parent (appui long)"><span class="ring"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></button>`;
+    + `<span id="who">Léana</span><span id="mascot">${M[S.set.theme]||M.ourson}</span><button id="lock" aria-label="Mode parent (appui long)"><span class="ring"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></button>`;
   const cat=S.cats[S.cur];
   $("grid").innerHTML = (cat?cat.cards.map((c,i)=>cardHTML(c,"g",i)).join(""):"") + `<button class="card add" data-add="g">+</button>`;
   $("bar").style.display = S.set.bar?"flex":"none";
@@ -411,7 +418,7 @@ $("vVoice").onchange=e=>{ S.set.voice=e.target.value; speak("Bonjour Léana"); }
 $("vBar").onchange=e=>{ S.set.bar=e.target.checked; render(); };
 $("vRep").onchange=e=>{ S.set.rep=e.target.checked; };
 $("vTest").onclick=()=>speak("Aide-moi");
-$("vExport").onclick=()=>{ const blob=new Blob([JSON.stringify({S,photos})],{type:"application/json"});
+$("vExport").onclick=()=>{ if(N){ try{ N.saveBackup(JSON.stringify({S,photos})); }catch(e){ toast("Sauvegarde impossible"); } return; } const blob=new Blob([JSON.stringify({S,photos})],{type:"application/json"});
   const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="leana-sauvegarde.json"; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),4000); };
 $("vImport").onchange=async e=>{ const f=e.target.files[0]; if(!f) return;
   try{ const j=JSON.parse(await f.text()); if(!j.S?.cats) throw 0; S=j.S; photos=j.photos||{};
@@ -422,8 +429,8 @@ $("vReset").onclick=async()=>{ const b=$("vReset"); if(b.dataset.sure!=="1"){ b.
 
 /* ---------- plein écran + anti-veille ---------- */
 let wake=null;
-async function keepAwake(){ try{ if("wakeLock" in navigator && document.visibilityState==="visible"){ wake=await navigator.wakeLock.request("screen"); } }catch(e){} }
-async function full(){ try{ if(!document.fullscreenElement) await document.documentElement.requestFullscreen({navigationUI:"hide"}); }catch(e){} }
+async function keepAwake(){ if(N) return; try{ if("wakeLock" in navigator && document.visibilityState==="visible"){ wake=await navigator.wakeLock.request("screen"); } }catch(e){} }
+async function full(){ if(N) return; try{ if(!document.fullscreenElement) await document.documentElement.requestFullscreen({navigationUI:"hide"}); }catch(e){} }
 document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible"){ keepAwake(); } });
 document.addEventListener("pointerdown",()=>{ if(!document.fullscreenElement && !matchMedia("(display-mode: fullscreen)").matches) full(); if(!wake||wake.released) keepAwake(); },{capture:true});
 $("go").onclick=()=>{ full(); keepAwake(); $("start").style.display="none"; speak(" "); };
@@ -433,20 +440,21 @@ history.pushState(null,"",location.href);
 addEventListener("popstate",()=>{ history.pushState(null,"",location.href);
   const open=document.querySelector(".sheet.open"); if(open) open.classList.remove("open"); });
 
+window.onBack=()=>{ const open=document.querySelector(".sheet.open"); if(open){ open.classList.remove("open"); return true; } return false; };
 let tt; function toast(m){ const t=$("toast"); t.textContent=m; t.classList.add("on"); clearTimeout(tt); tt=setTimeout(()=>t.classList.remove("on"),2200); }
 
 /* ---------- démarrage ---------- */
 (async()=>{
   db=await idb();
-  S=await get("state"); if(!S?.cats) S=freshState();
+  S=await get("state"); if(!S?.cats) S=freshState(); else if((S.v||1)<2){ const keep=S.set; S=freshState(); S.set={...S.set,...keep}; }
   S.set={...freshState().set,...S.set};
   [...S.bar,...S.cats.flatMap(c=>c.cards)].forEach(c=>delete c.tried);
   const pids=[...S.bar,...S.cats.flatMap(c=>c.cards)].filter(c=>c.pic?.k==="p").map(c=>c.pic.id);
   for(const p of pids){ const u=await get(p); if(u) photos[p]=u; }
   render(); await save();
-  if("speechSynthesis" in window){ loadVoices(); speechSynthesis.onvoiceschanged=loadVoices; }
+  if(N) setTimeout(loadVoices,1500); else if("speechSynthesis" in window){ loadVoices(); speechSynthesis.onvoiceschanged=loadVoices; }
   resolveAll(); addEventListener("online",resolveAll);
-  if("serviceWorker" in navigator && location.protocol==="https:") navigator.serviceWorker.register("sw.js").catch(()=>{});
+  if(!N && "serviceWorker" in navigator && location.protocol==="https:") navigator.serviceWorker.register("sw.js").catch(()=>{});
 })();
 }
 </script>
