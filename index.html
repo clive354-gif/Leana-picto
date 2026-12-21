@@ -56,6 +56,7 @@ body.big .card b{display:none}
 #bar .card{flex:1 1 0;height:clamp(86px,15vh,130px);flex-direction:row;gap:8px;padding:6px 10px;min-width:120px}
 #bar .card img,#bar .card .ph{flex:none;width:auto;height:84%;aspect-ratio:1}
 #bar .card b{margin:0;font-size:clamp(15px,1.9vw,22px)}
+@media (max-width:760px){#bar .card{min-width:0;flex-direction:column;gap:2px;padding:4px}#bar .card img,#bar .card .ph{height:62%}#bar .card b{font-size:13px}}
 
 /* panneaux */
 .sheet{position:fixed;inset:0;background:rgba(40,36,30,.45);display:none;align-items:center;justify-content:center;z-index:9;padding:16px}
@@ -189,16 +190,16 @@ body{background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.or
    format : "Mot|type|recherche|phrase dite"   type: p personne, a action, c chose, e état/émotion, s social, n négation */
 const BASE = {
   "Besoins":["Tétine|c|tétine","Boire|a","Manger|a","Couche|c","Avoir mal|e|douleur","Malade|e","Avoir peur|e|peur","Toilettes|c"],
-  "Repas":["Manger|a","Boire|a","Eau|c","Jus|c|jus de fruit","Gourde|c","Ouvrir|a","Couper|a","S'asseoir|a|s'asseoir","Encore|s","Fini|s|terminé","Aide-moi|s|aider","Se laver les mains|a|se laver les mains","Chaud|e","Froid|e","J'aime|e|aimer","J'aime pas|n|ne pas aimer","Ne pas|n|interdit","Assiette|c","Bol|c","Tasse|c","Verre|c","Fourchette|c","Couteau|c","Cuillère|c"],
-  "Toilettes":["Pipi|a|faire pipi","Caca|a|faire caca","Papier toilette|c|papier toilette","Tirer la chasse d'eau|a|tirer la chasse","Se laver les mains|a|se laver les mains","Docteur|p|médecin","Rester assis|a|rester assis","Aide-moi|s|aider","Avoir mal|e|douleur","Mal au ventre|e|mal au ventre","Mal au kiki|e|douleur","Fini|s|terminé"],
-  "Salle de bain":["Toilettes|c","Laver les mains|a|se laver les mains","Savon|c","Brosse à dents|c|brosse à dents","Dentifrice|c","Bain|c|prendre un bain","Serviette|c|serviette de bain","Brosse à cheveux|c|brosse à cheveux","Aide-moi|s|aider","Chaud|e","Froid|e","Fini|s|terminé"],
+  "Repas":["Manger|a","Boire|a","Eau|c","Jus|c|jus de fruit","Gourde|c","Ouvrir|a","Couper|a","S'asseoir|a|s'asseoir","Encore|s","Fini|s|fini","Aide-moi|s|aider","Se laver les mains|a|se laver les mains","Chaud|e","Froid|e","J'aime|e|aimer","J'aime pas|n|ne pas aimer","Ne pas|n|interdit","Assiette|c","Bol|c","Tasse|c","Verre|c","Fourchette|c","Couteau|c","Cuillère|c"],
+  "Toilettes":["Pipi|a|faire pipi","Caca|a|faire caca","Papier toilette|c|papier toilette","Tirer la chasse d'eau|a|tirer la chasse","Se laver les mains|a|se laver les mains","Docteur|p|médecin","Rester assis|a|rester assis","Aide-moi|s|aider","Avoir mal|e|douleur","Mal au ventre|e|mal au ventre","Mal au kiki|e|douleur","Fini|s|fini"],
+  "Salle de bain":["Toilettes|c","Laver les mains|a|se laver les mains","Savon|c","Brosse à dents|c|brosse à dents","Dentifrice|c","Bain|c|prendre un bain","Serviette|c|serviette de bain","Brosse à cheveux|c|brosse à cheveux","Aide-moi|s|aider","Chaud|e","Froid|e","Fini|s|fini"],
   "Dodo":["Câlin|a","Dormir|a","Allumer|a|allumer la lumière","Éteindre|a|éteindre la lumière","Fatigué|e","Pas fatigué|e|fatigué","Avoir froid|e|avoir froid","Avoir chaud|e|avoir chaud","Couverture|c","Bébé|c|poupée","Balai|c","Doudou|c|ours en peluche"],
-  "Sortir":["Bonjour|s","Au revoir|s","Attendre|a","Aide-moi|s|aider","Marcher|a","Voiture|c","Fini|s|terminé","Encore|s","Chaussure|c|chaussures","Manteau|c","Cartable|c","Chausson|c|chaussons"],
+  "Sortir":["Bonjour|s","Au revoir|s","Attendre|a","Aide-moi|s|aider","Marcher|a","Voiture|c","Fini|s|fini","Encore|s","Chaussure|c|chaussures","Manteau|c","Cartable|c","Chausson|c|chaussons"],
   "Jouer":["Télévision|c","Musique|c","Canapé|c","Câlin|a","Jouer ensemble|a|jouer","Plus plus|c|jeu de construction","Bébé|c|poupée","Puzzle|c","Gommette|c|autocollant","Crayon|c|crayons de couleur","Ciseaux|c","Livre|c","Jardin|c","Attraper l'autre|a|attraper","Jouer au ballon|a|jouer au ballon","Regarde|a|regarder"],
-  "Émotions":["Je, j'ai|p|je|Je","Tu, tu as|p|tu|Tu","Content|e|content","Triste|e","Fatigué|e","Avoir peur|e|peur","Avoir mal|e|douleur","En colère|e|en colère|Je suis en colère","Ne pas|n|interdit","Trop de bruit|e|bruit|Il y a trop de bruit","Câlin|a","Fini|s|terminé"],
+  "Émotions":["Je, j'ai|p|je|Je","Tu, tu as|p|tu|Tu","Content|e|content","Triste|e","Fatigué|e","Avoir peur|e|peur","Avoir mal|e|douleur","En colère|e|en colère|Je suis en colère","Ne pas|n|interdit","Trop de bruit|e|bruit|Il y a trop de bruit","Câlin|a","Fini|s|fini"],
   "Famille":["Papa|p|papa","Maman|p|maman","Léana|p|fille","Papi|p|grand-père","Mamie|p|grand-mère","Tata Élise|p|tante","Tata Lucie|p|tante"]
 };
-const ESSENTIELS = ["Aide-moi|s|aider","Fini|s|terminé","Encore|s","Avoir mal|e|douleur","Toilettes|c"];
+const ESSENTIELS = ["Aide-moi|s|aider","Fini|s|fini","Encore|s","Avoir mal|e|douleur","Toilettes|c"];
 const TYPES = {p:"Personne",a:"Action",c:"Chose",e:"Émotion / état",s:"Social",n:"Non"};
 const API = "https://api.arasaac.org/v1/pictograms/fr/";
 const IMG = id => `https://static.arasaac.org/pictograms/${id}/${id}_500.png`;
@@ -249,19 +250,24 @@ function speak(text){
 }
 
 /* ---------- pictogrammes ARASAAC ---------- */
+let rt=null; const soon=()=>{ clearTimeout(rt); rt=setTimeout(render,700); };
 let busy=false; const queue=[];
 async function resolveAll(){
   if(busy) return; busy=true;
   const all=[...S.bar,...S.cats.flatMap(c=>c.cards)].filter(c=>!c.pic && !c.tried);
   for(const c of all){
-    try{
-      const r=await fetch(API+"bestsearch/"+encodeURIComponent(c.q||c.label));
-      if(r.ok){ const j=await r.json(); if(j[0]?._id) c.pic={k:"a",id:j[0]._id}; }
-      else if(r.status===404) c.tried=true;
-    }catch(e){ break; }   // hors ligne : on réessaiera plus tard
-    if(c.pic||c.tried){ render(); }
+    let off=false;
+    for(const term of [...new Set([c.q,c.label,c.label.split(/[ ,']/)[0]])].filter(Boolean)){
+      try{
+        const r=await fetch(API+"bestsearch/"+encodeURIComponent(term));
+        if(r.ok){ const j=await r.json(); if(j[0]?._id){ c.pic={k:"a",id:j[0]._id}; break; } }
+      }catch(e){ off=true; break; }   // hors ligne : on réessaiera plus tard
+    }
+    if(off) break;
+    if(!c.pic) c.tried=true;
+    soon();
   }
-  await save(); busy=false;
+  clearTimeout(rt); render(); await save(); busy=false;
 }
 
 
