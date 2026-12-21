@@ -266,11 +266,12 @@ const BASE = {
   "Toilettes":["Pipi|a||| 16713","Caca|a||| 16709","Papier toilette|c||| 37261","Tirer la chasse d'eau|a||| 10184","Se laver les mains|a||| 8977","Docteur|p||| 6561","Rester assis|a||| 35211","Aide-moi|s|||pictos/aide.jpg","Avoir mal|e|||pictos/mal.jpg","Mal au ventre|e|||pictos/ventre.jpg","Mal au kiki|e|||pictos/kiki.jpg","Fini|s|||pictos/fini.jpg"],
   "Salle de bain":["Toilettes|c||| 2430","Laver les mains|a||| 8977","Savon|c||| 35729","Brosse à dents|c||| 2694","Dentifrice|c||| 2858","Bain|c||| 6058","Serviette|c||| 2593","Brosse à cheveux|c||| 2695","Aide-moi|s|||pictos/aide.jpg","Chaud|e|||pictos/chaud.jpg","Froid|e|||pictos/froid.jpg","Fini|s|||pictos/fini.jpg"],
   "Dodo":["Câlin|a||| 34369","Dormir|a||| 6479","Allumer|a||| 8103","Éteindre|a||| 8027","Fatigué|e|||pictos/fatigue.jpg","Pas fatigué|e|||pictos/pasfatigue.jpg","Avoir froid|e||| 2401","Avoir chaud|e||| 2300","Couverture|c||| 2459","Bébé|c|||pictos/bebe.jpg","Balai|c||| 2693","Doudou|c||| 4945"],
-  "Sortir":["Bonjour|s||| 6522","Au revoir|s||| 6028","Attendre|a|||pictos/attendre.jpg","Aide-moi|s|||pictos/aide.jpg","Marcher|a|||pictos/marcher.jpg","Voiture|c||| 6981","Fini|s|||pictos/fini.jpg","Encore|s|||pictos/encore.jpg","Chaussure|c|||pictos/chaussure.jpg","Manteau|c||| 2242","Cartable|c|||pictos/cartable.jpg","Chausson|c|||pictos/chausson.jpg"],
+  "Sortir":["Bonjour|s||| 6522","Au revoir|s||| 6028","Attendre|a|||pictos/attendre.jpg","Aide-moi|s|||pictos/aide.jpg","Marcher|a|||pictos/marcher.jpg","Voiture|c||| 6981","Fini|s|||pictos/fini.jpg","Encore|s|||pictos/encore.jpg","Chaussure|c|||pictos/chaussure.jpg","Manteau|c||| 2242","Cartable|c|||pictos/cartable.jpg","Chausson|c|||pictos/chausson.jpg","Balade|a|se promener","Escalade|a|escalader","Toboggan|c|toboggan"],
   "Jouer":["Tablette|c||| 29151","Télévision|c||| 25498","Musique|c||| 35741","Canapé|c||| 2571","Câlin|a||| 34369","Jouer ensemble|a|||pictos/jouer.jpg","Plus plus|c||plusse plusse|pictos/plusplus.jpg","Bébé|c|||pictos/bebe.jpg","Puzzle|c||| 2540","Gommette|c|||pictos/gommette.jpg","Crayon|c||| 16855","Ciseaux|c||| 6664","Livre|c||| 25191","Jardin|c||| 30608","Attraper l'autre|a||| 8188","Jouer au ballon|a||| 31892","Regarde|a||| 2474"],
   "Émotions":["Je, j'ai|p||Je|pictos/je.jpg","Tu, tu as|p||Tu|pictos/tu.jpg","Content|e|||pictos/content.jpg","Triste|e|||pictos/triste.jpg","Fatigué|e|||pictos/fatigue.jpg","Avoir peur|e|||pictos/peur.jpg","Avoir mal|e|||pictos/mal.jpg","En colère|e||Je suis en colère|pictos/colere.jpg","Ne pas|n||| 32366","Trop de bruit|e||Il y a trop de bruit| 7157","Câlin|a||| 34369","Fini|s|||pictos/fini.jpg"],
   "Famille":["Papa|p|||photos/papa.jpg","Maman|p|||photos/maman.jpg","Léana|p|||photos/leana.jpg","Sushi|c|||photos/sushi.jpg","Papi|p|||photos/papi.jpg","Mamie|p|||photos/mamie.jpg","Tata Élise|p|||photos/tata-elise-papa.jpg","Mamie Jojo|p|||photos/mamie-jojo.jpg","Tata Lucie|p|||photos/tata-lucie.jpg","Tonton Guillaume|p|||photos/tonton-guillaume.jpg","Tata Marine|p|||photos/tata-marine.jpg","Tonton Mickaël|p|||photos/tonton-mickael.jpg","Elsa|p|||photos/elsa.jpg","Milan|p|||photos/milan.jpg","Tata Élise|p|||photos/tata-elise.jpg","Gabin|p|||photos/gabin.jpg"]
 };
+const SAY={"Content": "Je suis contente", "Triste": "Je suis triste", "Fatigué": "Je suis fatiguée", "Pas fatigué": "Je ne suis pas fatiguée", "Avoir peur": "J'ai peur", "Avoir mal": "J'ai mal", "Avoir froid": "J'ai froid", "Avoir chaud": "J'ai chaud", "Malade": "Je suis malade", "Mal au ventre": "J'ai mal au ventre", "Mal au kiki": "J'ai mal au kiki", "En colère": "Je suis en colère", "Puzzle": "peuzeul", "Plus plus": "plusse plusse", "Aide-moi": "Aide-moi", "Je, j'ai": "Je", "Tu, tu as": "Tu", "Trop de bruit": "Il y a trop de bruit"};
 const ESSENTIELS = ["Aide-moi|s|||pictos/aide.jpg","Fini|s|||pictos/fini.jpg","Encore|s|||pictos/encore.jpg","Avoir mal|e|||pictos/mal.jpg","Toilettes|c||| 2430"];
 const TYPES = {p:"Personne",a:"Action",c:"Chose",e:"Émotion / état",s:"Social",n:"Non"};
 const API = "https://api.arasaac.org/v1/pictograms/fr/";
@@ -278,7 +279,7 @@ const IMG = id => `https://static.arasaac.org/pictograms/${id}/${id}_500.png`;
 
 const uid = () => Math.random().toString(36).slice(2,9);
 const mk = s => { const [label,t="c",q,say,pic] = s.split("|"); const P=(pic||"").trim();
-  return {id:uid(),label,t,q:q||label,say:say||"",pic: !P?null : /^\d+$/.test(P)?{k:"a",id:+P}:{k:"f",src:P}}; };
+  return {id:uid(),label,t,q:q||label,say:say||SAY[label]||"",pic: !P?null : /^\d+$/.test(P)?{k:"a",id:+P}:{k:"f",src:P}}; };
 function freshState(){
   return {v:6,cur:0,
     set:{theme:"ourson",voice:"",rate:0.9,pitch:1.0,vol:0.85,cols:4,bar:true,rep:false},
@@ -557,6 +558,10 @@ let tt; function toast(m){ const t=$("toast"); t.textContent=m; t.classList.add(
   S=await get("state"); if(!S?.cats) S=freshState(); else if((S.v||1)<6){ const keep=S.set; S=freshState(); S.set={...S.set,...keep}; }
   S.set={...freshState().set,...S.set};
   S.cats.forEach(c=>c.cards.forEach(k=>{ if(k.label==="Sushi"&&k.say==="C'est Sushi") k.say=""; if(k.label==="Plus plus"&&!k.say) k.say="plusse plusse"; }));
+  { const OLD={"Je suis en colère":1,"Il y a trop de bruit":1,"Je":1,"Tu":1,"plusse plusse":1,"":1};
+    [...S.bar,...S.cats.flatMap(c=>c.cards)].forEach(k=>{ if(SAY[k.label] && (OLD[k.say||""]) ) k.say=SAY[k.label]; });
+    const so=S.cats.find(c=>c.name==="Sortir");
+    if(so) for(const line of ["Balade|a|se promener","Escalade|a|escalader","Toboggan|c|toboggan"]) if(!so.cards.some(k=>k.label===line.split("|")[0])) so.cards.push(mk(line)); }
   { const fam=S.cats.find(c=>c.name==="Famille");   // nouvelles personnes ajoutées sans tout effacer
     if(fam) for(const [line,after] of [["Mamie Jojo|p|||photos/mamie-jojo.jpg","Mamie"],["Tonton Mickaël|p|||photos/tonton-mickael.jpg","Tata Lucie"],["Milan|p|||photos/milan.jpg","Gabin"],["Tonton Guillaume|p|||photos/tonton-guillaume.jpg","Tonton Mickaël"],["Tata Marine|p|||photos/tata-marine.jpg","Tata Lucie"]]){
       const lab=line.split("|")[0]; if(fam.cards.some(k=>k.label===lab)) continue;
