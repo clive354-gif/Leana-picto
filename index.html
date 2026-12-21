@@ -127,6 +127,41 @@ body{background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.or
 #start h1{font-family:"Fredoka",system-ui;font-size:52px}
 #start .big{animation:bob 3s ease-in-out infinite}
 @keyframes bob{50%{transform:translateY(-10px) rotate(-3deg)}}
+
+/* ---- en-tête et petits écrans ---- */
+#tabs{display:flex;gap:8px;overflow:hidden;padding:10px 12px 6px}
+#tabs .tl{display:flex;gap:8px;overflow-x:auto;flex:1 1 auto;min-width:0;scrollbar-width:none}
+#tabs .tl::-webkit-scrollbar{display:none}
+#tabs .tr{display:flex;align-items:center;gap:6px;flex:none}
+#who{margin-left:0}
+.card{container-type:size}
+.card img.photo{flex:none;width:min(86cqw,66cqh);height:min(86cqw,66cqh);max-width:none;aspect-ratio:auto;object-fit:cover;object-position:50% 30%}
+@media (max-width:720px){
+  #tabs{padding:6px 8px 4px}
+  .tab{min-width:64px;padding:4px 6px;font-size:12px}.tab img,.tab .ph,.mosa{width:34px;height:34px}
+  .mosa img{width:16px!important;height:16px!important}
+  #who{font-size:20px;padding:2px 8px}#mascot{width:42px;height:42px}#lock{width:40px}
+  #grid{gap:8px;padding:4px 8px 8px;grid-template-rows:repeat(var(--rows,2),minmax(120px,1fr))}
+  .card{border-width:4px;border-radius:22px}
+  #bar{gap:6px;padding:6px 8px 8px}
+  #bar .card{height:84px;min-width:0;flex-direction:column;padding:4px;gap:0}
+  #bar .card img,#bar .card .ph{height:56%}
+  #bar .card b{font-size:12px}
+  #bubble{top:56px;right:20px}
+}
+
+/* ---- téléphone en paysage (écran bas) ---- */
+@media (max-height:500px){
+  #tabs{padding:4px 8px 2px}
+  .tab{padding:2px 6px;font-size:12px;min-width:60px}.tab img,.tab .ph,.mosa{width:30px;height:30px}
+  .mosa img{width:14px!important;height:14px!important}
+  #who{font-size:18px}#mascot{width:38px;height:38px}
+  #grid{gap:8px;padding:4px 8px 6px;grid-template-rows:repeat(var(--rows,2),minmax(110px,1fr))}
+  #bar{padding:4px 8px 6px;gap:6px}
+  #bar .card{height:60px;flex-direction:row;padding:2px 8px}
+  #bar .card b{font-size:14px}
+  #bubble{top:44px}
+}
 </style>
 </head>
 <body>
@@ -338,11 +373,12 @@ function cardHTML(c,where,i){
 }
 function render(){
   if(S.cur>=S.cats.length) S.cur=0; applyTheme();
-  document.documentElement.style.setProperty("--cols",S.set.cols);
+  const W=innerWidth, cols=Math.min(S.set.cols, W<430?2 : W<720?3 : 99);
+  document.documentElement.style.setProperty("--cols",cols);
   const n=(S.cats[S.cur]?.cards.length||0)+(editing?1:0);
-  document.documentElement.style.setProperty("--rows",Math.max(1,Math.ceil(n/S.set.cols)));
-  $("tabs").innerHTML = S.cats.map((c,i)=>`<button class="tab${i===S.cur?" on":""}" data-tab="${i}">${c.icon?`<span class="mosa">${c.icon.map(u=>`<img alt="" class="photo" src="${esc(u)}">`).join("")}</span>`:c.cards[0]?picHTML(c.cards[0]):'<span class="ph"></span>'}<span>${esc(c.name)}</span></button>`).join("")
-    + `<span id="who">Léana</span><span id="mascot">${M[S.set.theme]||M.ourson}</span><button id="lock" aria-label="Mode parent (appui long)"><span class="ring"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></button>`;
+  document.documentElement.style.setProperty("--rows",Math.max(1,Math.ceil(n/cols)));
+  $("tabs").innerHTML = `<div class="tl">${S.cats.map((c,i)=>`<button class="tab${i===S.cur?" on":""}" data-tab="${i}">${c.icon?`<span class="mosa">${c.icon.map(u=>`<img alt="" class="photo" src="${esc(u)}">`).join("")}</span>`:c.cards[0]?picHTML(c.cards[0]):'<span class="ph"></span>'}<span>${esc(c.name)}</span></button>`).join("")}</div>`
+    + `<div class="tr"><span id="who">Léana</span><span id="mascot">${M[S.set.theme]||M.ourson}</span><button id="lock" aria-label="Mode parent (appui long)"><span class="ring"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></button></div>`;
   const cat=S.cats[S.cur];
   $("grid").innerHTML = (cat?cat.cards.map((c,i)=>cardHTML(c,"g",i)).join(""):"") + `<button class="card add" data-add="g">+</button>`;
   $("bar").style.display = S.set.bar?"flex":"none";
@@ -491,7 +527,8 @@ $("vReset").onclick=async()=>{ const b=$("vReset"); if(b.dataset.sure!=="1"){ b.
 /* ---------- plein écran + anti-veille ---------- */
 let wake=null;
 async function keepAwake(){ if(N) return; try{ if("wakeLock" in navigator && document.visibilityState==="visible"){ wake=await navigator.wakeLock.request("screen"); } }catch(e){} }
-async function full(){ if(N) return; try{ if(!document.fullscreenElement) await document.documentElement.requestFullscreen({navigationUI:"hide"}); }catch(e){} }
+async function full(){ if(N) return; try{ if(!document.fullscreenElement) await document.documentElement.requestFullscreen({navigationUI:"hide"}); }catch(e){}
+  try{ await screen.orientation.lock("landscape"); }catch(e){} }
 document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible"){ keepAwake(); } });
 document.addEventListener("pointerdown",()=>{ if(!document.fullscreenElement && !matchMedia("(display-mode: fullscreen)").matches) full(); if(!wake||wake.released) keepAwake(); },{capture:true});
 $("go").onclick=()=>{ full(); keepAwake(); $("start").style.display="none"; speak(" "); };
@@ -519,6 +556,7 @@ let tt; function toast(m){ const t=$("toast"); t.textContent=m; t.classList.add(
   render(); await save();
   if(N) setTimeout(loadVoices,1500); else if("speechSynthesis" in window){ loadVoices(); speechSynthesis.onvoiceschanged=loadVoices; }
   resolveAll(); addEventListener("online",resolveAll);
+  let rz; addEventListener("resize",()=>{ clearTimeout(rz); rz=setTimeout(render,150); });
   if(!N && "serviceWorker" in navigator && location.protocol==="https:") navigator.serviceWorker.register("sw.js").catch(()=>{});
 })();
 }
