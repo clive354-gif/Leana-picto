@@ -1,0 +1,10 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>choix</title>
+<style>body{font:13px sans-serif;margin:6px}h3{margin:6px 0 2px;font-size:15px}.r{display:flex;flex-wrap:wrap;gap:3px}
+figure{margin:0;width:92px;text-align:center;border:1px solid #ccc}figure img{width:88px;height:88px;object-fit:contain}figcaption{font-size:11px}</style></head><body>
+<div id="o"></div>
+<script>
+const W=[["Seau","seau","seau de plage","jouets de plage","pelle"],["Poule","poule","poules"],["Oeuf","oeuf","oeufs"]];
+const o=document.getElementById("o");
+(async()=>{let n=0;for(const [l,...t] of W){n++;const ids=[];for(const q of t){try{const r=await fetch("https://api.arasaac.org/v1/pictograms/fr/search/"+encodeURIComponent(q));if(r.ok)for(const p of (await r.json()).slice(0,16))if(!ids.includes(p._id))ids.push(p._id)}catch(e){}}
+const d=document.createElement("div");d.id="w"+n;d.innerHTML=`<h3>${n}. ${l}</h3><div class=r>${ids.slice(0,30).map(i=>`<figure><img src="https://static.arasaac.org/pictograms/${i}/${i}_300.png"><figcaption>${i}</figcaption></figure>`).join("")}</div>`;o.append(d)}document.title="ok "+n})();
+</script></body></html>
